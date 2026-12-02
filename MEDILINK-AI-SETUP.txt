@@ -1,0 +1,42 @@
+Medilink AI assistant setup
+================================
+
+The assistant uses the free NVIDIA Nemotron model through OpenRouter. It does
+not require a database change. Chat messages are sent to OpenRouter for a reply
+and are not stored by this application.
+
+The patient, doctor, and admin dashboards include live appointment insights.
+Patients see counts for their own upcoming and past appointments and their next
+visit; doctors see their own upcoming workload; admins see clinic-wide totals.
+The assistant receives role-scoped appointment counts so it can answer
+questions about those summaries. The app does not send names, emails, record
+IDs, appointment titles, or patient notes as AI context. Do not use real patient
+data in a school demo; provider privacy and retention policies still apply.
+The insights expect the existing appointment, schedule, doctor, and patient
+tables. No migration is needed for the existing schema. If you import a
+different schema, update includes/care-insights.php queries to match it.
+
+1. Revoke any OpenRouter API key that was shared in chat, email, or source code.
+2. Create a replacement key in your OpenRouter account.
+3. Configure the replacement as an environment variable for Apache/PHP. For
+   XAMPP, add this line to an Apache configuration file outside the project,
+   such as httpd-vhosts.conf:
+
+       SetEnv OPENROUTER_API_KEY "your-new-key"
+
+   Restart Apache after changing its configuration. Do not put the key in a
+   PHP, JavaScript, HTML, or committed configuration file. For local
+   development only, the endpoint can also read an OpenRouter key from
+   credentials.txt in the project parent directory; .htaccess blocks direct
+   web access to that file. Prefer the environment variable, keep credentials
+   out of version control, and replace any key that has been exposed.
+4. The default model is nvidia/nemotron-3.5-lightning:free. To choose another
+   OpenRouter model, set OPENROUTER_MODEL in the Apache environment.
+5. Optionally set OPENROUTER_SITE_URL to the deployed site URL for OpenRouter
+   attribution.
+6. Confirm PHP's cURL extension is enabled. The assistant endpoint needs
+   outbound HTTPS access to openrouter.ai. Import the project database
+   before opening dashboards that show live insights.
+
+The assistant provides general information, not diagnosis or treatment. Users
+are warned not to submit patient identifiers, medical records, or credentials.
